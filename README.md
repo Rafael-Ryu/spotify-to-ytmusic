@@ -42,11 +42,53 @@ The CLI uses Authorization Code with PKCE. You only need the Spotify `client ID`
 
 ### 2. Authenticate YouTube Music
 
-Generate a browser auth JSON that works with `ytmusicapi`, then run:
+This project expects the same browser-auth JSON that `ytmusicapi` uses.
+
+The easiest way to generate it is to copy a real authenticated request from `music.youtube.com` and let `ytmusicapi` turn that into `headers_auth.json`.
+
+1. Open `https://music.youtube.com` in a browser where you are already logged in.
+2. Open Developer Tools and go to the `Network` tab.
+3. Trigger a request inside the app.
+   Good examples:
+   - open `Library`
+   - open a playlist
+   - scroll until new content loads
+4. Look for a successful authenticated request to `music.youtube.com`.
+   A `browse` request is usually the easiest one to use.
+5. Copy the raw request headers from that request.
+   - Firefox: right click the request, then `Copy` -> `Copy request headers`
+   - Chrome or Edge: open the request and copy the `Request Headers` block; `Copy as fetch` can also work if you extract just the headers
+6. Run:
+
+```bash
+ytmusicapi browser
+```
+
+7. Paste the copied raw headers when `ytmusicapi` asks for them.
+8. Save the generated file as `headers_auth.json`.
+
+If you prefer to do the same step from Python, `ytmusicapi` exposes it directly:
+
+```python
+import ytmusicapi
+
+ytmusicapi.setup(
+    filepath="headers_auth.json",
+    headers_raw="<paste the raw request headers here>"
+)
+```
+
+After that, register the file with this CLI:
 
 ```bash
 npm run dev -- auth ytmusic --headers /absolute/path/to/headers_auth.json
 ```
+
+Important notes:
+
+- `headers_auth.json` is sensitive. Do not commit it.
+- The session behind that file expires eventually. If YouTube Music auth starts failing, generate a fresh file and run `auth ytmusic` again.
+- This setup is based on the `ytmusicapi` browser-auth flow, not an official public YouTube Music API.
 
 ## Usage
 
