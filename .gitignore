@@ -1,0 +1,8 @@
+node_modules
+dist
+.s2ym
+.env
+coverage
+headers_auth.json
+*.log
+.DS_Store

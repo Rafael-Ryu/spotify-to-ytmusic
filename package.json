@@ -1,0 +1,45 @@
+{
+  "name": "spotify-to-ytmusic",
+  "version": "0.1.0",
+  "description": "CLI to migrate Spotify playlists, liked songs, and followed artists to YouTube Music.",
+  "type": "module",
+  "bin": {
+    "s2ym": "./dist/cli.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "spotify",
+    "youtube-music",
+    "migration",
+    "playlist",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "@types/prompts": "^2.4.9",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "vitest": {
+    "include": [
+      "tests/**/*.test.ts"
+    ],
+    "exclude": [
+      "dist/**"
+    ]
+  }
+}
