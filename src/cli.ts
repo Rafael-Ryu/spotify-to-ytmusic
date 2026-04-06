@@ -5,7 +5,9 @@ import { defaults } from "./paths.js";
 import { initStorage, listResumeEntries, readConfig, writeConfig } from "./storage.js";
 import {
   authenticateSpotifyWithBrowser,
+  getSpotifyPlaylist,
   listSpotifyPlaylists,
+  parseSpotifyPlaylistId,
   writeSpotifyCredentials
 } from "./spotify.js";
 import {
@@ -33,6 +35,7 @@ async function runInteractiveImport(): Promise<void> {
     message: "What do you want to import?",
     choices: [
       { title: "Single playlist", value: "playlist" },
+      { title: "Import playlist by URL or ID", value: "external" },
       { title: "All playlists", value: "playlists" },
       { title: "Liked songs", value: "liked" },
       { title: "Followed artists", value: "artists" }
@@ -69,6 +72,20 @@ async function runInteractiveImport(): Promise<void> {
     case "artists":
       logReportPath(await importFollowedArtists());
       break;
+    case "external": {
+      const input = await prompts({
+        type: "text",
+        name: "playlistUrl",
+        message: "Paste a Spotify playlist URL or ID"
+      });
+      if (!input.playlistUrl) {
+        throw new Error("Import cancelled.");
+      }
+      const playlistId = parseSpotifyPlaylistId(input.playlistUrl);
+      const playlist = await getSpotifyPlaylist(playlistId);
+      logReportPath(await importPlaylist(playlist));
+      break;
+    }
     default:
       throw new Error("Import cancelled.");
   }
@@ -147,14 +164,13 @@ const importCommand = program.command("import").description("Import data from Sp
 importCommand
   .command("playlist")
   .description("Import one Spotify playlist")
-  .option("--id <playlistId>", "Spotify playlist ID")
+  .option("--id <playlistIdOrUrl>", "Spotify playlist ID or URL")
   .action(async (options: { id?: string }) => {
     if (options.id) {
+      const playlistId = parseSpotifyPlaylistId(options.id);
       const playlists = await listSpotifyPlaylists();
-      const playlist = playlists.find((item) => item.id === options.id);
-      if (!playlist) {
-        throw new Error(`Playlist '${options.id}' was not found in your Spotify account.`);
-      }
+      const playlist =
+        playlists.find((item) => item.id === playlistId) ?? (await getSpotifyPlaylist(playlistId));
       logReportPath(await importPlaylist(playlist));
       return;
     }

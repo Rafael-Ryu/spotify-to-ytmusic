@@ -14,6 +14,27 @@ import type {
 
 const spotifyApiBase = "https://api.spotify.com/v1";
 const accountsBase = "https://accounts.spotify.com";
+
+export function parseSpotifyPlaylistId(input: string): string {
+  // Spotify URI: spotify:playlist:<id>
+  const uriMatch = input.match(/^spotify:playlist:([A-Za-z0-9]+)$/);
+  if (uriMatch) return uriMatch[1];
+
+  // URL: https://open.spotify.com/playlist/<id>
+  try {
+    const url = new URL(input);
+    if (url.hostname === "open.spotify.com") {
+      const match = url.pathname.match(/^\/playlist\/([A-Za-z0-9]+)\/?$/);
+      if (match) return match[1];
+    }
+  } catch {
+    // not a URL — fall through
+  }
+
+  // Raw ID or anything else: return as-is
+  return input;
+}
+
 const defaultScopes = [
   "playlist-read-private",
   "playlist-read-collaborative",
@@ -313,6 +334,24 @@ export async function listSpotifyPlaylists(): Promise<SpotifyPlaylist[]> {
   );
 
   return enriched;
+}
+
+export async function getSpotifyPlaylist(playlistId: string): Promise<SpotifyPlaylist> {
+  const details = await spotifyRequest<any>(
+    await withUserMarket(
+      `/playlists/${playlistId}?fields=id,name,description,tracks(total),owner(display_name,id)`
+    )
+  );
+  const itemsSummary = await spotifyRequest<any>(
+    await withUserMarket(`/playlists/${playlistId}/items?limit=1&fields=total`)
+  );
+  return {
+    id: details.id,
+    name: details.name,
+    description: details.description ?? "",
+    totalTracks: itemsSummary.total ?? details.tracks?.total ?? 0,
+    ownerName: details.owner?.display_name ?? details.owner?.id ?? undefined
+  };
 }
 
 export async function getSpotifyPlaylistTracks(playlistId: string): Promise<SpotifyTrack[]> {
