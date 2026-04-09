@@ -136,6 +136,9 @@ export async function createOrFindPlaylist(
     return { playlistId: existing.id, existed: true };
   }
   const playlistId = await createPlaylist(headersPath, title, description);
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  await sleep(3000);
+ 
   return { playlistId, existed: false };
 }
 
